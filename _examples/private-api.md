@@ -493,3 +493,97 @@ Content-Type: application/json; charset=utf-8
 </details>
 
 Only the `collection_id` is returned. The bookings are created in the background, see [add recurring bookings](/endpoints/bookings/#add-recurring-bookings).
+
+## Subscription examples
+
+### Check if a customer has an active subscription
+
+Subscriptions belong to a person, so first find the person. Here we search by email. You can also use `phone_number`, `national_id_no` or `external_id`, see [people](/endpoints/people/#query-parameters).
+
+<details markdown="1">
+<summary>Request</summary>
+
+```shell
+curl -G "https://youraccount.test.makeplans.net/api/v1/people" \
+     -H 'User-Agent: YourAppName (http://example.org)' \
+     -H 'Accept: application/json' \
+     -H 'Authorization: Bearer YOURAPIKEY' \
+     --data-urlencode "email=anna@example.org"
+```
+</details>
+
+<details markdown="1">
+<summary>Response</summary>
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+```json
+[
+  {
+    "person": {
+      "id": 888,
+      "name": "Anna Larsen",
+      "email": "anna@example.org",
+      ...
+    }
+  }
+]
+```
+</details>
+
+An empty array means there is no customer with this email, and therefore no subscription.
+
+Then list the subscriptions of the person with `person_id`.
+
+<details markdown="1">
+<summary>Request</summary>
+
+```shell
+curl "https://youraccount.test.makeplans.net/api/v1/subscriptions?person_id=888" \
+     -H 'User-Agent: YourAppName (http://example.org)' \
+     -H 'Accept: application/json' \
+     -H 'Authorization: Bearer YOURAPIKEY'
+```
+</details>
+
+<details markdown="1">
+<summary>Response</summary>
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+```json
+[
+  {
+    "subscription": {
+      "id": 1,
+      "person_id": 888,
+      "service_id": 6,
+      "status": "active",
+      "current_period_start": "2026-10-09T10:00:00+02:00",
+      "current_period_end": "2026-11-08T10:00:00+01:00",
+      "cancel_at_period_end": false,
+      "created_at": "2026-10-09T10:00:00+02:00",
+      "updated_at": "2026-10-09T10:00:00+02:00",
+      "quota": 4,
+      "unlimited": false,
+      "redeemable": true,
+      "remaining_units": 3
+    }
+  }
+]
+```
+</details>
+
+The list includes cancelled and expired subscriptions. The customer has an active subscription when one of them has `redeemable` set to true: the status is `active` and the current period has not ended.
+
+* To check for a specific subscription, compare `service_id` with the id of the subscription service. `GET /services/subscriptions` lists these services.
+* `remaining_units` is the number of uses left in the current period. It is null when the subscription is unlimited. `redeemable` does not take `remaining_units` into account, so a subscription with no uses left in the period is still `redeemable`.
+* A subscription with `cancel_at_period_end` set to true is active until `current_period_end`.
+
+See [subscriptions](/endpoints/subscriptions/) for all attributes. Subscriptions are not available in the public API.
