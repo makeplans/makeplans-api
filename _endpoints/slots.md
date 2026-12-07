@@ -56,6 +56,40 @@ Response
 
 Dates in the past are ignored and replaced with today. Slots are only generated for today and future dates.
 
+## Public API
+
+`GET /services/{service_id}/slots` in the [public API](/guide/public-and-private-api/) differs from the private API:
+
+* The response is a plain array. The slots are not wrapped in a `slot` key.
+* `selected_resources` is a comma separated list of resource ids, for example `selected_resources=10,11`.
+* Only slots that follow the public booking rules of the account are returned.
+* Slots with `free` set to 0 are included when the service has a waitlist or is set up to show occupied times.
+* Each slot includes `price` when the service has [price rules](/endpoints/services/#price-rules). The value is the price of a booking that starts at that slot. Without price rules the slots have no `price`, use `price` from the service.
+
+<table>
+  <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+  <tr><td>count</td><td>Integer</td><td>Only return slots with at least this free capacity. Default: `booking_minimum` of the service, or 1.</td></tr>
+</table>
+
+Response
+
+```json
+[
+  {
+    "free": 1,
+    "available_resources": [
+      10
+    ],
+    "maximum_capacity": 1,
+    "timestamp": "2026-11-27T09:00:00+01:00",
+    "timestamp_end": "2026-11-27T10:00:00+01:00",
+    "formatted_timestamp": "Friday, 27 November 2026, 09:00",
+    "formatted_timestamp_end": "Friday, 27 November 2026, 10:00",
+    "price": "80.0"
+  }
+]
+```
+
 ## Next available date
 
 `GET /services/{service_id}/next_available_date` will return the next available date within 90 days with a free slot.

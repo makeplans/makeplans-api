@@ -13,7 +13,7 @@ description: API reference for the Makeplans bookings endpoint — attributes, s
   <tr><td>updated_at</td><td>Datetime</td><td>Automatically set</td></tr>
   <tr><td>service_id</td><td>Integer</td><td>Not required</td></tr>
   <tr><td>event_id</td><td>Integer</td><td>Not required</td></tr>
-  <tr><td>resource_id</td><td>Integer</td><td>Required</td></tr>
+  <tr><td>resource_id</td><td>Integer</td><td>Required if `service_id` is not given. With `service_id` and no `resource_id` a free resource that offers the service is selected.</td></tr>
   <tr><td>person_id</td><td>Integer</td><td>Not required</td></tr>
   <tr><td>booked_from</td><td>Datetime</td><td>Required</td></tr>
   <tr><td>booked_to</td><td>Datetime</td><td>Required</td></tr>
@@ -355,6 +355,72 @@ See [information about additional parameters](#additional-parameters).
 Deleting a booking will set it to state=deleted and active=false. It will not be visible in listing, only when requesting `GET /bookings/all` or by requesting the booking directly `GET /bookings/{booking_id}`.
 
 Do not use this method if the booking is rescheduled or cancelled. No cancellation email or SMS is sent when deleting a booking. Use [cancel](#cancel-a-booking) to notify the customer.
+
+## Public API
+
+A customer can make a booking from your website with the [public API](/guide/public-and-private-api/). No API-Key is used. See the [public booking site example](/examples/public-booking-site/) for the complete flow.
+
+Bookings made with the public API always follow the public booking rules of the account, the same as `public_booking` in the private API.
+
+### Attributes in the public API
+
+Only these attributes are returned: `id`, `created_at`, `updated_at`, `booked_from`, `booked_to`, `service_id`, `resource_id`, `event_id`, `person_id`, `expires_at`, `notes`, `state`, `count`, `verification_method`, `active`, `booking_type`, `location_url`, `location_host_url`, and the related `person`, `resource`, `service` and `event`.
+
+`verification_method` tells how the customer verifies the booking: `email`, `sms`, `no_verification`, or `authenticated` for a logged-in customer.
+
+### Make a booking
+
+`POST /bookings` will create a booking with state `awaiting_verification`. Makeplans sends the verification email or SMS according to the verification method of the account.
+
+<table>
+  <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+  <tr><td>service_id</td><td>Integer</td><td>Required for an appointment.</td></tr>
+  <tr><td>event_id</td><td>Integer</td><td>Required for attendance at an event. `booked_from` and `booked_to` are set from the event.</td></tr>
+  <tr><td>booked_from</td><td>Datetime</td><td>Required for an appointment.</td></tr>
+  <tr><td>booked_to</td><td>Datetime</td><td>Required for an appointment.</td></tr>
+  <tr><td>resource_id</td><td>Integer</td><td>Not required. A free resource is selected when it is not given.</td></tr>
+  <tr><td>selected_resources</td><td>String</td><td>Not required. Comma separated resource ids to select a free resource from.</td></tr>
+  <tr><td>count</td><td>Integer</td><td>Not required.</td></tr>
+  <tr><td>notes</td><td>Text</td><td>Not required.</td></tr>
+  <tr><td>custom_data</td><td>Object</td><td>Not required.</td></tr>
+  <tr><td>coupon_code</td><td>String</td><td>Not required.</td></tr>
+  <tr><td>terms_accepted</td><td>Boolean</td><td>Required if the account requires acceptance of terms.</td></tr>
+  <tr><td>person_attributes</td><td>Object</td><td>Required. The customer: `name`, `email`, `phonenumber`, `date_of_birth`, `national_id_no`, `street`, `postal_code`, `city`, `state`, `country_code`, `locale`, `opt_in_marketing`, `custom_data`. `name` is required, and `email` or `phonenumber` according to the verification method of the account.</td></tr>
+</table>
+
+The response has two more attributes:
+
+<table>
+  <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+  <tr><td>token</td><td>String</td><td>Gives access to this booking. Use it to get the booking. Keep it private to the customer.</td></tr>
+  <tr><td>verification_code</td><td>String</td><td>Only returned when the account does not require verification, or when the customer is logged in. Use it to verify the booking immediately.</td></tr>
+</table>
+
+If the booking is not valid the response is `400` with the errors by attribute, for example `{"base": ["Not available at selected time."]}`.
+
+### Verify a booking in the public API
+
+`PUT /bookings/{booking_id}/verify` with the parameter `verification_code` will verify the booking. The customer gets the code by email or SMS. If the account does not require verification, the code is in the response of `POST /bookings`.
+
+The response is the booking with its new state: `confirmed`, `awaiting_confirmation` or `awaiting_payment`. Confirmation messages are sent as on the Makeplans booking site.
+
+When the state is `awaiting_payment` the response includes `payment_url`. Payment can not be done with the public API. Send the customer to this address to pay on the Makeplans booking site. The booking is confirmed when the payment is completed.
+
+A wrong code, or a booking that has expired, returns `400`:
+
+```json
+{
+  "error": {
+    "description": "Incorrect code"
+  }
+}
+```
+
+If the booking can not be verified, for example because the time is no longer available, the response is `400` with the errors by attribute, as for `POST /bookings`.
+
+### Get a booking in the public API
+
+`GET /bookings/{booking_id}?token={token}` will get the booking. Use it to read the current state, for example when the customer verifies with a link in an email. A wrong token returns `404`.
 
 ## Update booking status
 

@@ -5,6 +5,21 @@ permalink: /changelog/
 description: Changes and additions to the Makeplans API, newest first.
 ---
 
+## 2026-11-23
+
+**Bookings can be completed with the public API**
+
+A website can now make a complete booking with the public API:
+
+- `PUT /bookings/{id}/verify` returns the booking as JSON, or `400` with an error for a wrong code or an expired booking.
+- `POST /bookings` returns `token`, and `verification_code` when the account does not require verification.
+- `GET /bookings/{id}?token={token}` returns the booking as JSON.
+- The verify response includes `payment_url` when the booking has the state `awaiting_payment`.
+- Slots include `price` when the service has price rules.
+- The `Access-Control-Allow-Origin` header now contains only the origin of the embed URL, so an embed URL with a path works.
+
+See [bookings in the public API](/endpoints/bookings/#public-api) and the [public booking site example](/examples/public-booking-site/).
+
 ## 2026-11-20
 
 **Added price rules to services**

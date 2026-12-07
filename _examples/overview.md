@@ -8,7 +8,7 @@ There are two ways of using the Makeplans API:
 
 ## Public API (For direct communication on website with JavaScript)
 
-If you are implementing a custom booking experience on your website using JavaScript we have a public API available. It requires no authentication and allows you to replicate functionality from our standard booking site. So you can list services, find available timeslots and initiate the booking process.
+If you are implementing a custom booking experience on your website using JavaScript we have a public API available. It requires no authentication and allows you to replicate functionality from our standard booking site. So you can list services, find available timeslots and make a booking.
 
 [See public API examples.](/examples/public-booking-site/)
 
