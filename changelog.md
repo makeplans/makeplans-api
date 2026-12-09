@@ -5,6 +5,34 @@ permalink: /changelog/
 description: Changes and additions to the Makeplans API, newest first.
 ---
 
+## 2026-12-09
+
+**Added booking form settings, event attributes and error codes to the public API**
+
+- `GET /client` returns `require_terms_acceptance`, `verification_method` and `form_fields`. `form_fields` lists the fields of the booking form of the account, each with `required`. See [booking form fields](/guide/public-and-private-api/#booking-form-fields).
+- Services include `has_day_booking`, and `form_fields` when the service has its own booking form.
+- The service lists now include `booking_capacity`, `booking_minimum` and `max_slots`. Before they were only returned by `GET /services/{service_id}`.
+- A booking that is not valid returns `details` with a code for each error, for example `fully_booked`. See [make a booking](/endpoints/bookings/#make-a-booking).
+- Events include `price`, `booking_minimum`, `booking_capacity` and `bookable`. `bookable` is false when the event is full, or when the booking period of the event has ended or not started. See the [public endpoints](/guide/public-and-private-api/#public-endpoints).
+
+**Added `details` to errors when adding a booking**
+
+`POST /bookings` in the private API also returns `details` with a code for each error when the booking is not valid. The messages by attribute are not changed. If your application shows all values of the error response as messages, exclude `details`.
+
+## 2026-12-08
+
+**Added account, service description and subcategories to the public API**
+
+- `GET /client` returns `name`, `currency`, `time_zone`, `locale` and `country_code` of the account. Use `currency` to format the `price` of a service.
+- Services include `description`.
+- `GET /categories?parent_id={category_id}` returns the subcategories of a category. Without `parent_id` the root categories are returned, as before.
+
+See the [public endpoints](/guide/public-and-private-api/#public-endpoints).
+
+**Added filters to the subscriptions list**
+
+`GET /subscriptions` can now be filtered with `service_id` and `redeemable=true`. With `redeemable=true` only subscriptions where the status is active and the current period has not ended are returned. See the example of how to [check if a customer has an active subscription](/examples/private-api/#check-if-a-customer-has-an-active-subscription).
+
 ## 2026-11-23
 
 **Bookings can be completed with the public API**

@@ -396,7 +396,42 @@ The response has two more attributes:
   <tr><td>verification_code</td><td>String</td><td>Only returned when the account does not require verification, or when the customer is logged in. Use it to verify the booking immediately.</td></tr>
 </table>
 
-If the booking is not valid the response is `400` with the errors by attribute, for example `{"base": ["Not available at selected time."]}`.
+If the booking is not valid the response is `400` with the errors by attribute. `details` has a code for each error, so you do not need to read the message text:
+
+```json
+{
+  "base": ["Not available at selected time."],
+  "details": {
+    "base": [{ "error": "fully_booked" }]
+  }
+}
+```
+
+Errors on the customer are in `person_attributes`, and their codes in `details.person_attributes`:
+
+```json
+{
+  "person": ["is invalid"],
+  "person_attributes": { "email": ["can't be empty"] },
+  "details": {
+    "person": [{ "error": "invalid" }],
+    "person_attributes": { "email": [{ "error": "empty" }] }
+  }
+}
+```
+
+`details` has the same attributes as the messages. Each error has `error` with the code, and can have more values such as `count`. Some codes:
+
+<table>
+  <tr><th>Attribute</th><th>Code</th><th>Description</th></tr>
+  <tr><td>base</td><td>fully_booked</td><td>The time is no longer available.</td></tr>
+  <tr><td>base</td><td>mismatch</td><td>The values of the customer do not match the existing customer profile.</td></tr>
+  <tr><td>base</td><td>exceeds_max_slots</td><td>The booking is longer than `max_slots` of the service.</td></tr>
+  <tr><td>count</td><td>below_minimum_count</td><td>`count` is less than `booking_minimum` of the service.</td></tr>
+  <tr><td>count</td><td>over_booking_capacity</td><td>`count` is more than `booking_capacity` of the service.</td></tr>
+</table>
+
+`details` is also returned when `POST /bookings` in the private API is not valid.
 
 ### Verify a booking in the public API
 

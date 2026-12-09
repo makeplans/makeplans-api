@@ -360,9 +360,14 @@ If the time is no longer available the response is `400` with the errors:
 
 ```json
 {
-  "base": ["Not available at selected time."]
+  "base": ["Not available at selected time."],
+  "details": {
+    "base": [{ "error": "fully_booked" }]
+  }
 }
 ```
+
+`details` has a code for each error. See [make a booking](/endpoints/bookings/#make-a-booking).
 
 ## Verify the booking
 
@@ -475,8 +480,9 @@ async function request(method, path, data) {
   return { ok: response.ok, data: await response.json() };
 }
 
-// Errors are returned by attribute, errors on the customer in person_attributes
-function errorMessages(errors) {
+// Errors are returned by attribute, errors on the customer in person_attributes.
+// details has the error codes, not messages.
+function errorMessages({ details, ...errors }) {
   return Object.values(errors)
     .flatMap(value => Array.isArray(value) ? value : Object.values(value).flat())
     .join(' ');

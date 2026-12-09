@@ -536,13 +536,13 @@ Content-Type: application/json; charset=utf-8
 
 An empty array means there is no customer with this email, and therefore no subscription.
 
-Then list the subscriptions of the person with `person_id`.
+Then list the subscriptions of the person with `person_id`. Add `redeemable=true` to only get active subscriptions.
 
 <details markdown="1">
 <summary>Request</summary>
 
 ```shell
-curl "https://youraccount.test.makeplans.net/api/v1/subscriptions?person_id=888" \
+curl "https://youraccount.test.makeplans.net/api/v1/subscriptions?person_id=888&redeemable=true" \
      -H 'User-Agent: YourAppName (http://example.org)' \
      -H 'Accept: application/json' \
      -H 'Authorization: Bearer YOURAPIKEY'
@@ -580,9 +580,9 @@ Content-Type: application/json; charset=utf-8
 ```
 </details>
 
-The list includes cancelled and expired subscriptions. The customer has an active subscription when one of them has `redeemable` set to true: the status is `active` and the current period has not ended.
+The customer has an active subscription when the list is not empty. With `redeemable=true` only subscriptions where the status is `active` and the current period has not ended are returned. Without it the list also includes cancelled and expired subscriptions.
 
-* To check for a specific subscription, compare `service_id` with the id of the subscription service. `GET /services/subscriptions` lists these services.
+* To check for a specific subscription, add `service_id` with the id of the subscription service. `GET /services/subscriptions` lists these services.
 * `remaining_units` is the number of uses left in the current period. It is null when the subscription is unlimited. `redeemable` does not take `remaining_units` into account, so a subscription with no uses left in the period is still `redeemable`.
 * A subscription with `cancel_at_period_end` set to true is active until `current_period_end`.
 

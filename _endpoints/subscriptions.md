@@ -58,6 +58,8 @@ Response
 <table>
   <tr><th>Name</th><th>Type</th><th>Description</th></tr>
   <tr><td>person_id</td><td>Integer</td><td>Filter by person</td></tr>
+  <tr><td>service_id</td><td>Integer</td><td>Filter by the service that was purchased</td></tr>
+  <tr><td>redeemable</td><td>Boolean</td><td>Set to true to only return subscriptions where the status is active and the current period has not ended</td></tr>
 </table>
 
 ## Get subscription
